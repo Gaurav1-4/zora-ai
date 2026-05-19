@@ -1,0 +1,18 @@
+---
+description: ZORAI AI engineering standards — server-first, security-first modular monolith
+alwaysApply: true
+---
+
+# ZORAI AI
+
+Follow `docs/engineering-rules.md`, `docs/architecture.md`, `docs/ui-governance.md`.
+
+**Server-first:** RSC default. Client only for events, Query, motion.
+
+**Data flow:** `Action → Zod → Service → Repository → Supabase`. No Supabase in UI.
+
+**Auth:** `requireRoleAction()` on mutations. `getSafeRedirectPath()` for redirects.
+
+**UI:** `ButtonLink`, `PageHeader`, `Section`, tokens from `src/styles/tokens.css`.
+
+**Never:** export repos from server actions, `asChild` on Button, business logic in `components/ui/`.

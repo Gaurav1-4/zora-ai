@@ -1,36 +1,107 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ZORAI AI
+
+Premium AI systems agency platform — built with Next.js 15+ App Router, Supabase, and Vercel.
+
+## Stack
+
+- **Frontend:** Next.js, TypeScript, Tailwind CSS, shadcn/ui, Framer Motion
+- **Backend:** Supabase (PostgreSQL + Auth + RLS)
+- **State:** TanStack Query, React Hook Form, Zod
+- **Deploy:** Vercel
 
 ## Getting Started
 
-First, run the development server:
+### 1. Install dependencies
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Configure environment
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy `.env.example` to `.env.local` and fill in your Supabase credentials:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cp .env.example .env.local
+```
 
-## Learn More
+### 3. Set up Supabase
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+# Start local Supabase (requires Docker)
+pnpm exec supabase start
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Apply migrations
+pnpm exec supabase db push
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Seed dev data
+pnpm exec supabase db seed
+```
 
-## Deploy on Vercel
+Or link to a remote project:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+pnpm exec supabase link --project-ref YOUR_PROJECT_REF
+pnpm exec supabase db push
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 4. Run development server
+
+```bash
+pnpm dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Engineering governance
+
+- [Engineering rules](docs/engineering-rules.md)
+- [Architecture](docs/architecture.md)
+- [UI governance](docs/ui-governance.md)
+- [Audit report](docs/AUDIT-REPORT.md)
+
+Apply migration `20250519000003_security_hardening.sql` after initial schema setup.
+
+## Project Structure
+
+```
+src/
+├── app/              # App Router routes
+│   ├── (marketing)/  # Public pages
+│   ├── (auth)/       # Login, signup, forgot password
+│   └── (dashboard)/  # Protected: dashboard, portal, admin
+├── components/       # UI, layout, marketing, shared
+├── features/         # Vertical feature modules
+├── server/           # Actions, services, repositories
+└── lib/              # Supabase, auth, validations, SEO
+supabase/
+├── migrations/       # SQL schema + RLS
+└── seed.sql          # Dev seed data
+```
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `pnpm dev` | Start dev server |
+| `pnpm build` | Production build |
+| `pnpm lint` | Run ESLint |
+| `pnpm typecheck` | TypeScript check |
+| `pnpm db:types` | Regenerate Supabase types |
+
+## Roles
+
+- `admin` — Full admin panel access
+- `founder` — Dashboard + blog CMS
+- `client` — Client portal access
+- `public` — Default role for new users
+
+Promote users to admin via Supabase SQL:
+
+```sql
+UPDATE profiles SET role = 'admin' WHERE email = 'you@example.com';
+```
+
+## Deployment
+
+Deploy to Vercel and set environment variables for each environment (preview, staging, production). Use separate Supabase projects per environment.

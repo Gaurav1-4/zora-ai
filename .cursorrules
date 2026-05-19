@@ -1,0 +1,76 @@
+# ZORAI AI — Cursor Rules
+
+You are working on ZORAI AI, a production-grade Next.js + Supabase modular monolith.
+
+Read `docs/engineering-rules.md`, `docs/architecture.md`, and `docs/ui-governance.md` before significant changes.
+
+## Stack
+
+Next.js App Router, TypeScript (strict), Tailwind v4, shadcn/ui (base-ui), Supabase (PostgreSQL + RLS), TanStack Query (dashboard only), Zod, Server Actions.
+
+## Non-negotiables
+
+1. **Server-first** — Default to RSC. Client components only for interactivity, Query, or motion.
+2. **No Supabase in UI** — Never import `@/lib/supabase/client` in features or pages.
+3. **Data flow** — `Server Action → Zod → Service → Repository → Supabase`.
+4. **Auth** — Every protected mutation uses `requireRoleAction()`. Portal APIs verify membership.
+5. **Validation** — Zod schemas in `src/lib/validations/`. No raw `string` for enums.
+6. **No business logic in** `components/ui/` or route files.
+7. **Never export repository functions** from `"use server"` files.
+8. **Redirects** — Use `getSafeRedirectPath()` for post-auth navigation.
+9. **Secrets** — Never expose service role key. Only `NEXT_PUBLIC_*` in client bundles.
+
+## Folder rules
+
+- New features → `src/features/<name>/` with `components/`, optional `hooks/`
+- Shared UI → `components/shared/` or `components/marketing/`
+- Mutations → `src/server/actions/`
+- Business logic → `src/server/services/`
+- DB access → `src/server/repositories/`
+
+## TypeScript
+
+- Strict mode; no `any`
+- Use `Tables<"table_name">` from `@/types/database`
+- Prefer explicit return types on repositories and services
+- Avoid `as never` on new code — fix types instead
+
+## Components
+
+- Max ~150 lines per file; split when larger
+- Use `ButtonLink` for link buttons (no `asChild` on Button)
+- Use `PageHeader`, `Section`, `EmptyState`, `ContentCard`
+- Motion via `components/motion/` only — not per list item
+
+## Security
+
+- Double-check RLS when adding tables
+- Generic auth error messages to clients
+- `dangerouslySetInnerHTML` only with sanitization
+- New API routes use `apiSuccess` / `apiError`
+
+## Performance
+
+- `revalidate` on public CMS pages
+- `QueryProvider` only in dashboard layout
+- No Framer Motion in admin tables or forms
+
+## Accessibility
+
+- Label all form fields
+- Semantic HTML in marketing pages
+- Sufficient color contrast (dark theme default)
+
+## Do not
+
+- Re-architect without explicit request
+- Add dependencies without justification
+- Create one-off helpers used once
+- Mix marketing logic into dashboard features
+- Skip Zod on Server Actions
+
+## Before finishing
+
+- Run `pnpm typecheck` and `pnpm build`
+- Match existing naming and patterns
+- Update docs if changing architecture conventions
